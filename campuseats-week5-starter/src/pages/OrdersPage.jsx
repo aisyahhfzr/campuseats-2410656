@@ -23,7 +23,7 @@ function OrdersPage() {
               Pickup {order.pickupTime} · Mahallah {order.mahallah}
             </p>
             <p className="muted">
-              {order.lines.map((l) => `${l.qty}× ${l.item.name}`).join(', ')}
+              {(order.lines ?? []).map((l) => `${l.qty ?? 1}× ${l.item?.name ?? 'Item'}`).join(', ')}
             </p>
             <p className="price">RM {order.total.toFixed(2)}</p>
           </li>
