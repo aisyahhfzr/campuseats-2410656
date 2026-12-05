@@ -4,6 +4,9 @@ Vendors 2-3 from 2410350 and 2414950.
 ## FIREBASE PROJECT ID
 Firebase Project ID: campuseats-2410656
 
+## WEEK 5++ CAMPUSEATS
+- I used Week 5 started pack starting from Week 5 lab so all changes are made there.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
