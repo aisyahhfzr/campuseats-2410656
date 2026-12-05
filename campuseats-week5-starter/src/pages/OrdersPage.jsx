@@ -1,14 +1,21 @@
-import { Link } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
+import { Link } from "react-router"
+import { useMyOrders } from "../hooks/useMyOrders.js"
+import { Loading, ErrorMessage } from "../components/Status.jsx"
+import OrderStatus from "../components/OrderStatus.jsx"
+import OrderActions from "../components/OrderActions.jsx"
 
 function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} />
 
   if (orders.length === 0) {
     return (
       <section>
         <h2 className="section-title">My orders</h2>
-        <p className="muted">No orders yet. <Link to="/">Browse vendors</Link></p>
+        <p className="muted">
+          No orders yet. <Link to="/">Browse vendors</Link>
+        </p>
       </section>
     )
   }
@@ -16,16 +23,19 @@ function OrdersPage() {
   return (
     <section>
       <h2 className="section-title">My orders</h2>
+
       <ul className="order-list">
         {orders.map((order) => (
           <li key={order.id} className="card">
             <p className="cart-name">
-              Pickup {order.pickupTime} · Mahallah {order.mahallah}
+              {order.vendorName} · pickup {order.pickupTime}
             </p>
             <p className="muted">
-              {(order.lines ?? []).map((l) => `${l.qty ?? 1}× ${l.item?.name ?? 'Item'}`).join(', ')}
+              {(order.items ?? []).map((i) => `${i.qty}× ${i.name}`).join(", ")}
             </p>
-            <p className="price">RM {order.total.toFixed(2)}</p>
+            <p className="price">RM {Number(order.total ?? 0).toFixed(2)}</p>
+            <OrderStatus status={order.status} />
+            {order.status === "Received" && <OrderActions order={order} />}
           </li>
         ))}
       </ul>

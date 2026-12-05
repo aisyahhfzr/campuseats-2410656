@@ -1,98 +1,122 @@
-import { useState } from "react"
-import { useParams, Link, useSearchParams } from "react-router"
-import MenuList from "../components/MenuList.jsx"
-import { useVendors } from "../hooks/useVendors.js"
-import { useCart } from "../hooks/useCart.js"
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useVendor } from '../hooks/useVendor.js'
+import MenuList from '../components/MenuList.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
-export default function VendorPage() {
+const DIETARY_TAGS = [
+  'Vegetarian',
+  'Vegan',
+  'Dairy-Free',
+  'Gluten-Free',
+  'Nut-Free',
+]
+
+function VendorPage() {
   const { id } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  
-  const { vendors, loading } = useVendors ? useVendors() : { vendors: [], loading: false }
-  const { addToCart } = useCart ? useCart() : { addToCart: () => {} }
-
-  const [searchQuery, setSearchQuery] = useState("")
+  const { vendor, menu, loading, error } = useVendor(id)
 
   // Read dietary tags from URL search params (e.g., ?tags=Vegetarian,Vegan)
-  const tagsParam = searchParams.get("tags")
-  const selectedDietaryTags = tagsParam ? tagsParam.split(",") : []
+  const tagsParam = searchParams.get('tags')
+  const selectedDietaryTags = tagsParam ? tagsParam.split(',').filter(Boolean) : []
 
   // Toggle tag and update URL search params
   function handleToggleDietaryTag(tag) {
-    let updatedTags
-    if (selectedDietaryTags.includes(tag)) {
-      updatedTags = selectedDietaryTags.filter((t) => t !== tag)
-    } else {
-      updatedTags = [...selectedDietaryTags, tag]
-    }
+    const updatedTags = selectedDietaryTags.includes(tag)
+      ? selectedDietaryTags.filter((t) => t !== tag)
+      : [...selectedDietaryTags, tag]
 
-    // Set or remove the 'tags' query parameter in the URL
     setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
       if (updatedTags.length > 0) {
-        prev.set("tags", updatedTags.join(","))
+        next.set('tags', updatedTags.join(','))
       } else {
-        prev.delete("tags")
+        next.delete('tags')
       }
-      return prev
+      return next
     })
   }
 
-  const selectedVendor = Array.isArray(vendors) 
-    ? vendors.find((v) => v.id === id) 
-    : null
-
-  if (!loading && !selectedVendor) {
+  if (loading) return <Loading />
+  if (error) {
     return (
-      <div className="card">
-        <h2>Vendor not found</h2>
-        <p>The vendor you are looking for does not exist.</p>
-        <Link to="/" className="btn">Back to Vendors</Link>
-      </div>
+      <ErrorMessage
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
+    )
+  }
+  if (!vendor) {
+    return (
+      <p>
+        Vendor not found. <Link to="/">Back to vendors</Link>
+      </p>
     )
   }
 
-  const filteredMenuItems = selectedVendor?.menu
-    ? selectedVendor.menu.filter((item) => {
-        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
-        const matchesTags =
-          selectedDietaryTags.length === 0 ||
-          selectedDietaryTags.some((tag) => item.tags?.includes(tag) || item.dietary?.includes(tag))
-        return matchesSearch && matchesTags
-      })
-    : []
+  // Each cart line must know its vendor, so orders can be split per vendor.
+  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+
+  // Match items that include every selected dietary tag (or change .every to .some for "any")
+  const filteredItems =
+    selectedDietaryTags.length > 0
+      ? items.filter(
+          (item) =>
+            Array.isArray(item.tags) &&
+            selectedDietaryTags.every((tag) => item.tags.includes(tag)),
+        )
+      : items
 
   return (
-    <div>
-      {loading ? (
-        <p>Loading vendor...</p>
-      ) : (
-        selectedVendor && (
-          <>
-            <div className="card" style={{ marginBottom: '1.5rem' }}>
-              <h2>{selectedVendor.name}</h2>
-              <p>{selectedVendor.location}</p>
-              <p>Hours: {selectedVendor.openHours}</p>
-            </div>
+    <section>
+      <p>
+        <Link to="/">← All vendors</Link>
+      </p>
+      <h2 className="section-title">{vendor.name}</h2>
+      <p className="muted">
+        {vendor.location} · {vendor.openHours}
+      </p>
 
-            {/* Dietary Tag Checkboxes */}
-            <div style={{ display: 'flex', gap: '1rem', margin: '1rem 0', flexWrap: 'wrap', alignItems: 'center', background: '#fff', padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1px solid #c5cbd3' }}>
-              <span style={{ fontWeight: 500, fontSize: '0.9rem' }}>Dietary tags:</span>
-              {['Vegetarian', 'Vegan', 'Dairy-Free', 'Gluten-Free', 'Nut-Free'].map((tag) => (
-                <label key={tag} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 400 }}>
-                  <input
-                    type="checkbox"
-                    checked={selectedDietaryTags.includes(tag)}
-                    onChange={() => handleToggleDietaryTag(tag)}
-                  />
-                  {tag}
-                </label>
-              ))}
-            </div>
+      {/* Dietary Tag Checkboxes */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '1rem',
+          margin: '1rem 0',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          background: '#fff',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '8px',
+          border: '1px solid #c5cbd3',
+        }}
+      >
+        <span style={{ fontWeight: 500, fontSize: '0.9rem' }}>Dietary tags:</span>
+        {DIETARY_TAGS.map((tag) => (
+          <label
+            key={tag}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+              cursor: 'pointer',
+              fontSize: '0.9rem',
+              fontWeight: 400,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={selectedDietaryTags.includes(tag)}
+              onChange={() => handleToggleDietaryTag(tag)}
+            />
+            {tag}
+          </label>
+        ))}
+      </div>
 
-            <MenuList items={filteredMenuItems} onAdd={addToCart} />
-          </>
-        )
-      )}
-    </div>
+      <MenuList items={filteredItems} />
+    </section>
   )
 }
+
+export default VendorPage
