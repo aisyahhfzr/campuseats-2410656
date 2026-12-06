@@ -2,18 +2,19 @@ import { useCart } from "../hooks/useCart.js"
 import CartItem from "../components/CartItem.jsx"
 import CheckoutForm from "../components/CheckoutForm.jsx"
 import { useState } from "react"
+import { useNavigate } from "react-router"
 import { useAuth } from "../hooks/useAuth.js"
 import { placeOrders } from "../services/orders.js"
 
 function CartPage() {
   const { cart, total, changeQty, removeFromCart, clearCart } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [error, setError] = useState("");
 
   async function handlePlaceOrder(details) {
     setError("");
     try {
-      //TODO 4: await placeOrders(user, cart, details), then clearCart(), then navigate('/orders')
       await placeOrders(user, cart, details);
       clearCart();
       navigate("/orders");
@@ -64,4 +65,4 @@ function CartPage() {
   );
 }
 
-export default CartPage;
+export default CartPage

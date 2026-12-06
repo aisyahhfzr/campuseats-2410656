@@ -55,7 +55,12 @@ function VendorPage() {
   }
 
   // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  const items = menu.map((item) => ({
+    ...item,
+    vendorId: id,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+}))
 
   // Match items that include every selected dietary tag (or change .every to .some for "any")
   const filteredItems =
