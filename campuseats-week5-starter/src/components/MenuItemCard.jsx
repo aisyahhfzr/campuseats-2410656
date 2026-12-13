@@ -1,5 +1,8 @@
 // MenuItemCard gets one item through props and reports clicks upward through onAdd.
+import { memo } from 'react'
+
 function MenuItemCard({ item, onAdd }) {
+
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">
@@ -16,4 +19,4 @@ function MenuItemCard({ item, onAdd }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard) // re-render only when item or onAdd change

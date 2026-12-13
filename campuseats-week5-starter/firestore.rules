@@ -8,7 +8,7 @@ service cloud.firestore {
     function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function isAdmin() { return signedIn() && exists(userDoc()) && get(userDoc()).data.role == 'admin'; }
     function vendorOwner(vendorId) {
-      return get(/databases/$(database)/documents/vendors/$(vendorId)).data.get('ownerUid', null);
+      return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
     }
 
     match /users/{uid} {
