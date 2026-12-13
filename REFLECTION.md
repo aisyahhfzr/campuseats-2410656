@@ -60,4 +60,35 @@ storing only IDs?
 - What stops is Firestore Security Rules enforced on Google's servers 
 -A proper allow write / allow update rule on menu items checks the caller's authentication and authorization—such as requiring isAdmin() or verifying that request.auth.uid matches the vendor shop's ownerUid (vendorOwner(vendorId))
 -It rejects any write from a non-owner student with Missing or insufficient permissions
->>>>>>> 41bfe42 (Week 7: roles, vendor dashboard, admin approval and security rules)
+
+# Week 8 reflection
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+- validation.test.js — accepts a complete, valid order
+- What it checks: Verifies that validateCheckout returns {} (no validation errors) when given a valid name, mahallah, and pickup time within opening hours (12:30).   
+- What bug it would catch: A regression where a valid order is wrongly rejected—such as an overly strict name-length check, a broken pickup-time upper bound (> '22:00'), or an accidental error entry added by default.
+
+- validation.test.js — reports every missing field
+What it checks: Verifies that passing empty strings for name, mahallah, and pickupTime returns error keys for all three fields (['name', 'mahallah', 'pickupTime']).   
+-What bug it would catch: Short-circuiting or else if logic that stops after the first missing field instead of reporting every required field that is blank.
+
+- validation.test.js — rejects a pickup time outside opening hours
+- What it checks: Verifies that a pickup time outside allowed hours (such as 23:15) triggers a pickupTime validation error matching /between/.   
+- What bug it would catch: Removing, inverting, or misconfiguring the opening/closing time boundary comparison in validateCheckout.
+
+- ProtectedRoute.test.jsx — sends a guest to the login page & shows the page to a signed-in user
+- What it checks: Verifies that an unauthenticated user (user: null) visiting /orders is redirected to /login, while an authenticated user (user: { uid: 'u1' }) can view the protected route.   
+- What bug it would catch: Route guard logic that allows guests to reach protected pages or blocks signed-in users from accessing routes they are allowed to view.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+- Authenticated and listed projects via npx firebase-tools login and npx firebase-tools projects:list, then initialized Hosting for campuseats-2410656 with npx firebase-tools init hosting.
+- Configured firebase.json with "public": "dist", the SPA rewrite rule ({ "source": "**", "destination": "/index.html" }), and "firestore": { "rules": "firestore.rules" }.   
+- Added "deploy": "npm run build && npx firebase-tools deploy" to package.json and ran npm run deploy to build dist/ and publish to Firebase Hosting.
+- LIVE URL: https://campuseats-2410656.web.app
+- Problem : 
+During firebase init hosting, the public directory was initially set to public , so 404.html error showered. I fixed this by updating firebase.json to use "public": "dist" with the catch-all rewrite to /index.html then re-running npm run deploy.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+- What I would do differently: 
+- Extract validation logic (like checkout validation) into standalone helper modules and write unit/component tests alongside feature work earlier
+- Why?
+- It made validateCheckout fast and straightforward to test and having tests earlier would have caught edge cases and regressions sooner rather than retrofitting test coverage at the end. 
