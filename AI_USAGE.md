@@ -33,4 +33,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 
 how to add dietary tag filtering and checkboxes synced with URL search parameters using my JSON tags (Vegan, Vegetarian, Dairy-Free, Gluten-Free, Nut-Free). 
 -What I kept: I kept my core CampusEats React and Firestore project structure and files  my vendor and menu JSON dataset (Aisyah's Kitchen, Shawarma House, and Stall Bikin Ketagih Bubur Oren), my batch order placement (placeOrders) and real-time student order subscription (subscribeToMyOrders) logic, and my dietary tag checkbox 
+
+## week 8
+- Tools: Gemini
+- What I asked: Help guide through Lab 8 step by step and helped with deployment. 
+- What I changed: I didnt change a lot but fixed running firebase into npx firebase-tools instead of just firebase. Mostly relied on the lab sheet for lab 8 so didnt change any. 
+
  
