@@ -32,8 +32,6 @@ storing only IDs?
 
 3.
 -My personal feature filters a vendor's menu items by selected dietary tags in real time. Its data lives in Firestore at vendors/{vendorId}/menu/{itemId} on each menu item document's tags array field (for example, ["Vegan", "Dairy-Free"]). In src/services/vendors.js, subscribeToMenu builds a filtered Firestore query using query(menuRef, where('tags', 'array-contains-any', tagsToFilter)) whenever one or more tags are selected, and otherwise listens to menuRef. This function is called from src/hooks/useVendor.js with selectedTags in the useEffect dependency array so toggling checkboxes on VendorPage.jsx updates the live onSnapshot subscription immediately. 
-<<<<<<< HEAD
-=======
 
 # Week 7 reflection
 1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
